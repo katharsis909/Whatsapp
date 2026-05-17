@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whatsapp Chat Test</title>
+    <style>
+        :root {
+            --page: #f5f7f8;
+            --surface: #ffffff;
+            --surface-2: #eef6f3;
+            --ink: #172026;
+            --muted: #61707c;
+            --line: #d9e1e5;
+            --green: #0f7b67;
+            --blue: #2f6fba;
+            --rose: #ba3d57;
+            --shadow: 0 16px 36px rgba(23, 32, 38, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, "Segoe UI", system-ui, sans-serif;
+            color: var(--ink);
+            background: var(--page);
+        }
+
+        button, input, textarea {
+            font: inherit;
+        }
+
+        button {
+            min-height: 40px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: var(--green);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button.secondary {
+            background: var(--surface);
+            color: var(--ink);
+            border-color: var(--line);
+        }
+
+        button:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        input, textarea {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 10px 12px;
+            background: #fff;
+            color: var(--ink);
+        }
+
+        .app {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+        }
+
+        .sidebar {
+            border-right: 1px solid var(--line);
+            background: var(--surface);
+            display: grid;
+            grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+        }
+
+        .topbar, .chat-header, .composer, .pager, .group-panel {
+            padding: 14px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .topbar {
+            display: grid;
+            gap: 10px;
+        }
+
+        .brand-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1, h2 {
+            margin: 0;
+            font-size: 1rem;
+            letter-spacing: 0;
+        }
+
+        .status {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .list {
+            overflow: auto;
+        }
+
+        .conversation {
+            width: 100%;
+            min-height: 76px;
+            border: 0;
+            border-bottom: 1px solid var(--line);
+            border-radius: 0;
+            padding: 12px 14px;
+            color: var(--ink);
+            background: var(--surface);
+            text-align: left;
+            display: grid;
+            gap: 6px;
+        }
+
+        .conversation:hover, .conversation.active {
+            background: var(--surface-2);
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .title {
+            font-weight: 800;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .badge {
+            flex: 0 0 auto;
+            border-radius: 999px;
+            padding: 3px 8px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--blue);
+            background: #e8f0fb;
+        }
+
+        .preview {
+            color: var(--muted);
+            font-size: 0.88rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .pager {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 10px;
+            align-items: center;
+            border-top: 1px solid var(--line);
+            border-bottom: 0;
+        }
+
+        .pager span {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .chat {
+            min-width: 0;
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto auto;
+            background: #fbfcfc;
+        }
+
+        .chat-header {
+            background: var(--surface);
+        }
+
+        .messages {
+            overflow: auto;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .empty {
+            margin: auto;
+            color: var(--muted);
+            text-align: center;
+            max-width: 280px;
+            line-height: 1.45;
+        }
+
+        .message {
+            max-width: min(620px, 82%);
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            box-shadow: 0 1px 2px rgba(23, 32, 38, 0.04);
+        }
+
+        .message.mine {
+            align-self: flex-end;
+            background: #ddf3ed;
+            border-color: #bde1d8;
+        }
+
+        .message .meta {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        .message .media {
+            margin-top: 7px;
+            color: var(--blue);
+            overflow-wrap: anywhere;
+        }
+
+        .composer {
+            border-top: 1px solid var(--line);
+            border-bottom: 0;
+            background: var(--surface);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 96px;
+            gap: 10px;
+        }
+
+        .composer textarea {
+            min-height: 42px;
+            max-height: 120px;
+            resize: vertical;
+        }
+
+        .group-panel {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .error {
+            color: var(--rose);
+        }
+
+        @media (max-width: 760px) {
+            .app {
+                grid-template-columns: 1fr;
+                grid-template-rows: 42vh 58vh;
+            }
+
+            .sidebar {
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .message {
+                max-width: 92%;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="app">
+    <section class="sidebar" aria-label="Conversations">
+        <div class="topbar">
+            <div class="brand-row">
+                <h1>Chats</h1>
+                <span id="status" class="status">Not connected</span>
+            </div>
+            <input id="user-id-input" type="number" min="1" value="1" aria-label="Current user id">
+        </div>
+
+        <form id="group-form" class="group-panel">
+            <input id="group-users-input" type="text" placeholder="Group user ids: 2,3" aria-label="Group participant ids">
+            <button type="submit">Group</button>
+        </form>
+
+        <form id="direct-form" class="group-panel">
+            <input id="direct-user-input" type="number" min="1" placeholder="Direct user id" aria-label="Direct user id">
+            <button type="submit">Open</button>
+        </form>
+
+        <div id="conversation-list" class="list"></div>
+
+        <div class="pager">
+            <button id="chat-prev" class="secondary" type="button">Prev</button>
+            <span id="chat-page-label">Page 1</span>
+            <button id="chat-next" class="secondary" type="button">Next</button>
+        </div>
+    </section>
+
+    <section class="chat" aria-label="Messages">
+        <header class="chat-header">
+            <div class="row">
+                <h2 id="chat-title">Select a chat</h2>
+                <span id="chat-subtitle" class="status">User id defaults to 1</span>
+            </div>
+        </header>
+
+        <div id="messages" class="messages">
+            <div class="empty">Choose a person or group to load its first message page.</div>
+        </div>
+
+        <div class="pager">
+            <button id="message-prev" class="secondary" type="button">Prev</button>
+            <span id="message-page-label">Messages page 1</span>
+            <button id="message-next" class="secondary" type="button">Next</button>
+        </div>
+
+        <form id="chat-form" class="composer">
+            <textarea id="message-input" placeholder="Type a message" autocomplete="off"></textarea>
+            <button id="send-button" type="submit" disabled>Send</button>
+        </form>
+    </section>
+</main>
+<script src="/feature-testing/websocket/app.js"></script>
+</body>
+</html>

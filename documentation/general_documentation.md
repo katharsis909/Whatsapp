@@ -52,7 +52,7 @@ function sendMessage(chatId, text) {
     type: "SEND_MESSAGE",
     chatId,
     text,
-    clientMessageId: crypto.randomUUID()
+    clientMessageId: make it incremental from fonrtend side(serves purpose of idempotency)
   }));
 }
 ```
